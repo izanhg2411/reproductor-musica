@@ -6,9 +6,12 @@
 //   covers    -> { id, blob } con la carátula reducida
 //   playlists -> { id, name, trackIds[], createdAt }
 //   favorites -> { id } (id de la canción)
+// Versión 2:
+//   remote    -> metadatos de canciones de Jamendo guardadas en favoritos o playlists
+//                (solo texto y URLs: el audio de Jamendo nunca se guarda)
 
 const DB_NAME = 'musica';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbPromise = null;
 
@@ -23,6 +26,7 @@ export function openDB() {
       if (!db.objectStoreNames.contains('covers')) db.createObjectStore('covers', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('playlists')) db.createObjectStore('playlists', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('favorites')) db.createObjectStore('favorites', { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('remote')) db.createObjectStore('remote', { keyPath: 'id' });
     };
     req.onsuccess = () => {
       const db = req.result;
@@ -128,4 +132,11 @@ export function librarySize(tracks) {
     art += t.coverSize || 0;
   }
   return { audio, art, total: audio + art };
+}
+
+// Borra los metadatos de una canción de Jamendo si ya no está en favoritos ni en ninguna playlist.
+export async function pruneRemote(id) {
+  const [fav, playlists] = await Promise.all([get('favorites', id), getAll('playlists')]);
+  if (fav || playlists.some((p) => p.trackIds.includes(id))) return;
+  await del('remote', id);
 }

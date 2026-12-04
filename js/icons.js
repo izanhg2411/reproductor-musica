@@ -21,6 +21,8 @@ const PATHS = {
   storage: `<circle ${S} cx="12" cy="12" r="9"/><path ${S} d="M12 3v9l6.4 6.4"/>`,
   close: `<path ${S} d="M6 6l12 12M18 6 6 18"/>`,
   plus: `<path ${S} d="M12 5v14M5 12h14"/>`,
+  search: `<circle ${S} cx="11" cy="11" r="7"/><path ${S} d="M20 20l-3.5-3.5"/>`,
+  settings: `<path ${S} d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle ${S} cx="16" cy="7" r="2"/><circle ${S} cx="10" cy="17" r="2"/>`,
   sort: `<path ${S} d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/>`,
 };
 
