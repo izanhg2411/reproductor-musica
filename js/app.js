@@ -4,6 +4,11 @@ import { Player } from './player.js';
 import { importFiles, storageInfo, requestPersist, formatBytes, newId } from './library.js';
 import { icon, hydrateIcons } from './icons.js';
 import * as jamendo from './jamendo.js';
+import * as audius from './audius.js';
+
+const SOURCE_KEY = 'musica.source';
+const SOURCE_NAMES = { local: 'Tu biblioteca', jamendo: 'Jamendo', audius: 'Audius' };
+const isRemote = (t) => t && t.source !== 'local';
 import { escapeHTML, formatTime, normalize, toast, openSheet, confirmSheet, askText, initDialogs } from './ui.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -21,7 +26,8 @@ const state = {
   sort: localStorage.getItem(SORT_KEY) || 'recent',
   selecting: false,
   selected: new Set(),
-  // Jamendo
+  // Búsqueda online (Audius o Jamendo)
+  source: localStorage.getItem(SOURCE_KEY) === 'jamendo' ? 'jamendo' : 'audius',
   results: [],
   resultsById: new Map(),
   query: '',
@@ -42,7 +48,7 @@ function findTrack(id) {
 // ---------- Carátulas (URLs de objeto en caché) ----------
 const coverUrls = new Map(); // id -> objectURL | null
 async function coverUrl(track) {
-  if (track && track.source === 'jamendo') return track.image || null;
+  if (isRemote(track)) return track.image || null;
   if (!track || !track.coverSize) return null;
   if (coverUrls.has(track.id)) return coverUrls.get(track.id);
   const blob = await db.getCoverBlob(track.id);
@@ -87,15 +93,14 @@ const player = new Player($('#audio'), {
       const url = URL.createObjectURL(blob);
       return { url, revoke: () => URL.revokeObjectURL(url) };
     }
-    if (track.source === 'jamendo') {
-      // Solo streaming: el audio de Jamendo nunca se guarda en el iPhone.
-      return { url: jamendo.streamUrl(track) };
-    }
+    // Solo streaming: el audio de Jamendo y Audius nunca se guarda en el iPhone.
+    if (track.source === 'jamendo') return { url: jamendo.streamUrl(track) };
+    if (track.source === 'audius') return { url: audius.streamUrl(track) };
     return null;
   },
   // La pantalla de bloqueo de iOS no siempre muestra URLs blob:, así que pasamos un data: URL.
   async resolveArtwork(track) {
-    if (track.source === 'jamendo') return track.image || null;
+    if (isRemote(track)) return track.image || null;
     if (!track.coverSize) return null;
     const blob = await db.getCoverBlob(track.id);
     if (!blob) return null;
@@ -111,8 +116,8 @@ const player = new Player($('#audio'), {
 function saveState() {
   try {
     localStorage.setItem(STATE_KEY, JSON.stringify(player.serialize()));
-    // Las canciones de Jamendo de la cola no están en la base de datos: guardamos sus metadatos (sin audio).
-    const remote = player.queue.filter((t) => t.source === 'jamendo');
+    // Las canciones online de la cola no están en la base de datos: guardamos sus metadatos (sin audio).
+    const remote = player.queue.filter(isRemote);
     localStorage.setItem(QUEUE_REMOTE_KEY, JSON.stringify(remote));
   } catch { /* lleno */ }
 }
@@ -156,7 +161,7 @@ function trackRow(t, { index, removable = false, selectable = false, showSize = 
   const sel = state.selected.has(t.id);
   const sub = showSize
     ? `${escapeHTML(t.artist)} · ${formatBytes((t.size || 0) + (t.coverSize || 0))}`
-    : `${t.source === 'jamendo' ? '<span class="badge">Jamendo</span>' : ''}${escapeHTML(t.artist)}${t.album ? ' · ' + escapeHTML(t.album) : ''}`;
+    : `${isRemote(t) ? `<span class="badge">${SOURCE_NAMES[t.source]}</span>` : ''}${escapeHTML(t.artist)}${t.album ? ' · ' + escapeHTML(t.album) : ''}`;
   return `
     <li class="track${playing ? ' playing' : ''}${sel ? ' selected' : ''}" data-id="${escapeHTML(t.id)}" data-index="${index}">
       ${selectable ? `<span class="check" aria-hidden="true">${sel ? '✓' : ''}</span>` : ''}
@@ -288,10 +293,10 @@ async function renderNowPlaying() {
   $('#player-artist').textContent = t.album ? `${t.artist} — ${t.album}` : t.artist;
   $('#player-fav').innerHTML = icon(state.favorites.has(t.id) ? 'heartFill' : 'heart');
   const credit = $('#player-credit');
-  credit.classList.toggle('hidden', t.source !== 'jamendo');
-  $('#player-source').textContent = t.source === 'jamendo' ? 'Jamendo · streaming' : 'Tu biblioteca';
-  if (t.source === 'jamendo') {
-    credit.innerHTML = `${escapeHTML(t.artist)} en <a href="${escapeHTML(t.shareurl)}" target="_blank" rel="noopener">Jamendo</a>`
+  credit.classList.toggle('hidden', !isRemote(t));
+  $('#player-source').textContent = isRemote(t) ? `${SOURCE_NAMES[t.source]} · streaming` : 'Tu biblioteca';
+  if (isRemote(t)) {
+    credit.innerHTML = `${escapeHTML(t.artist)} en <a href="${escapeHTML(t.shareurl)}" target="_blank" rel="noopener">${SOURCE_NAMES[t.source]}</a>`
       + (t.license ? ` · <a href="${escapeHTML(t.license)}" target="_blank" rel="noopener">licencia</a>` : '');
   }
   $('#player-fav').classList.toggle('on', state.favorites.has(t.id));
@@ -371,7 +376,7 @@ async function toggleFavorite(t) {
   if (state.favorites.has(t.id)) {
     state.favorites.delete(t.id);
     await db.del('favorites', t.id);
-    if (t.source === 'jamendo') await db.pruneRemote(t.id);
+    if (isRemote(t)) await db.pruneRemote(t.id);
     toast('Quitada de favoritos');
   } else {
     await rememberRemote([t]);
@@ -453,14 +458,14 @@ function trackMenu(t, { playlist = null } = {}) {
       action: async () => {
         playlist.trackIds = playlist.trackIds.filter((id) => id !== t.id);
         await db.put('playlists', playlist);
-        if (t.source === 'jamendo') await db.pruneRemote(t.id);
+        if (isRemote(t)) await db.pruneRemote(t.id);
         await loadData();
         renderCurrentView();
       },
     });
   }
-  if (t.source === 'jamendo') {
-    items.push({ label: 'Ver en Jamendo', action: () => window.open(t.shareurl, '_blank', 'noopener') });
+  if (isRemote(t)) {
+    items.push({ label: `Ver en ${SOURCE_NAMES[t.source]}`, action: () => window.open(t.shareurl, '_blank', 'noopener') });
     if (t.license) items.push({ label: 'Ver licencia', action: () => window.open(t.license, '_blank', 'noopener') });
   }
   if (t.source === 'local') {
@@ -715,14 +720,15 @@ function bindEvents() {
 // ---------- Jamendo ----------
 async function rememberRemote(tracks) {
   for (const t of tracks) {
-    if (t.source === 'jamendo') await db.put('remote', t);
+    if (isRemote(t)) await db.put('remote', t);
   }
 }
 
 function setResults(list, append) {
   state.results = append ? state.results.concat(list) : list;
   state.resultsById = new Map(state.results.map((t) => [t.id, t]));
-  state.hasMore = list.length >= jamendo.PAGE_SIZE;
+  // Solo Jamendo documenta paginación (offset); Audius devuelve una sola página.
+  state.hasMore = state.source === 'jamendo' && list.length >= jamendo.PAGE_SIZE;
 }
 
 async function runSearch(append = false) {
@@ -731,14 +737,19 @@ async function runSearch(append = false) {
   state.searchError = '';
   if (!append) state.offset = 0;
   renderSearch();
+  const source = state.source;
   try {
     const q = state.query.trim();
-    const list = q ? await jamendo.searchTracks(q, state.offset) : await jamendo.popularTracks(state.offset);
+    let list;
+    if (source === 'audius') list = q ? await audius.searchTracks(q) : await audius.trendingTracks();
+    else list = q ? await jamendo.searchTracks(q, state.offset) : await jamendo.popularTracks(state.offset);
+    if (source !== state.source) return; // el usuario cambió de fuente mientras tanto
     setResults(list, append);
     state.offset += list.length;
     state.searched = true;
   } catch (err) {
-    state.searchError = err.kind === 'api' ? `${err.message}. Revisa el Client ID en Ajustes.` : err.message;
+    if (source !== state.source) return;
+    state.searchError = err.kind === 'api' && source === 'jamendo' ? `${err.message}. Revisa el Client ID en Ajustes.` : err.message;
     if (!append) setResults([], false);
   } finally {
     state.loading = false;
@@ -746,17 +757,26 @@ async function runSearch(append = false) {
   }
 }
 
+const ATTRIBUTION = {
+  jamendo: 'Música de <a href="https://www.jamendo.com" target="_blank" rel="noopener">Jamendo</a>, con licencias Creative Commons. Cada canción enlaza a su página y a su licencia desde el menú ⋯.',
+  audius: 'Música de <a href="https://audius.co" target="_blank" rel="noopener">Audius</a>, subida por sus artistas. Cada canción enlaza a su página desde el menú ⋯. Solo se muestran canciones gratuitas.',
+};
+
 function renderSearch() {
-  const hasId = !!jamendo.getClientId();
-  $('#jamendo-setup').classList.toggle('hidden', hasId);
-  $('#jamendo-search').classList.toggle('hidden', !hasId);
-  if (!hasId) return;
+  for (const b of document.querySelectorAll('#source-switch button')) b.classList.toggle('active', b.dataset.source === state.source);
+  $('#jamendo-q').placeholder = `Buscar en ${SOURCE_NAMES[state.source]}`;
+  $('#search-attribution').innerHTML = ATTRIBUTION[state.source];
+  $('#quick-searches').classList.toggle('hidden', state.source !== 'audius');
+  const ready = state.source === 'audius' || !!jamendo.getClientId();
+  $('#jamendo-setup').classList.toggle('hidden', ready);
+  $('#jamendo-search').classList.toggle('hidden', !ready);
+  if (!ready) return;
   if (!state.searched && !state.loading && !state.searchError) { runSearch(false); return; }
   const status = $('#jamendo-status');
   if (state.loading && !state.results.length) status.textContent = 'Buscando…';
   else if (state.searchError) status.textContent = state.searchError;
   else if (!state.results.length) status.textContent = state.query ? 'Sin resultados' : '';
-  else status.textContent = state.query.trim() ? `${state.results.length} resultados` : 'Populares esta semana';
+  else status.textContent = state.query.trim() ? `${state.results.length} resultados` : (state.source === 'audius' ? 'Tendencias de la semana' : 'Populares esta semana');
   status.classList.toggle('error', !!state.searchError);
   renderList($('#jamendo-list'), state.results);
   $('#btn-jamendo-more').classList.toggle('hidden', !state.hasMore || !!state.searchError);
@@ -812,6 +832,35 @@ function bindJamendo() {
     runSearch(false);
   });
   $('#btn-jamendo-more').addEventListener('click', () => runSearch(true));
+  for (const b of document.querySelectorAll('#source-switch button')) {
+    b.addEventListener('click', () => {
+      if (state.source === b.dataset.source) return;
+      state.source = b.dataset.source;
+      localStorage.setItem(SOURCE_KEY, state.source);
+      state.query = $('#jamendo-q').value;
+      state.searched = false;
+      state.searchError = '';
+      setResults([], false);
+      renderSearch();
+    });
+  }
+  $('#quick-searches').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-q]');
+    if (!b) return;
+    $('#jamendo-q').value = b.dataset.q;
+    state.query = b.dataset.q;
+    runSearch(false);
+  });
+  $('#btn-audius-test').addEventListener('click', async () => {
+    const out = $('#audius-test-result');
+    out.textContent = 'Probando…';
+    try {
+      await audius.testConnection();
+      out.textContent = '✓ Conexión correcta con Audius.';
+    } catch (err) {
+      out.textContent = `✗ ${err.message}`;
+    }
+  });
   $('#btn-jamendo-play').addEventListener('click', () => {
     if (state.results.length) player.playList(state.results, 0, { shuffle: player.shuffle }).then(saveState);
   });

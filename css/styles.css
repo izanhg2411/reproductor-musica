@@ -492,3 +492,26 @@ a { color: var(--accent-2); }
   vertical-align: 1px;
 }
 .list-toolbar .error { color: var(--danger); }
+
+/* ---------- Selector de fuente ---------- */
+.segmented {
+  display: flex;
+  padding: 3px;
+  margin: 4px 0 10px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.segmented button {
+  flex: 1;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  padding: 8px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.segmented button.active { background: var(--surface-2); color: var(--text); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
+.quick { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: -2px 0 6px; padding-bottom: 2px; }
+.quick::-webkit-scrollbar { display: none; }

@@ -3,15 +3,16 @@
 Reproductor de música personal para iPhone, hecho con HTML, CSS y JavaScript nativos.
 Sin frameworks, sin dependencias y sin paso de build: los archivos del repo son la app.
 
-Solo reproduce música que te pertenece (archivos que importas tú) o música con licencia
-libre de [Jamendo](https://www.jamendo.com), siempre en streaming.
+Solo reproduce música que te pertenece (archivos que importas tú) o música gratuita y legal de
+[Audius](https://audius.co) y [Jamendo](https://www.jamendo.com), siempre en streaming.
 
 ## Estado por fases
 
 | Fase | Contenido | Estado |
 |------|-----------|--------|
 | 1 | Reproductor con biblioteca local | ✅ Hecha |
-| 2 | Buscar y escuchar en Jamendo (streaming legal) | ✅ Esta versión |
+| 2 | Buscar y escuchar en Jamendo (streaming legal) | ✅ Hecha |
+| 2b | Audius como segunda fuente gratuita | ✅ Esta versión |
 | 3 | Estadísticas y Wrapped | Pendiente |
 | 4 | PWA instalable y modo offline | Pendiente |
 
@@ -58,6 +59,25 @@ Qué es Jamendo: música de artistas independientes con licencias Creative Commo
 - Campo `audio` de cada resultado para el streaming. Si faltara, `GET /v3.0/tracks/file/?id=…&action=stream`.
   ([docs](https://developer.jamendo.com/v3.0/tracks/file))
 
+## Audius (segunda fuente)
+
+- En **Buscar** eliges la fuente: **Audius** (por defecto) o **Jamendo**.
+- Audius es una plataforma gratuita donde los artistas suben su música. Tiene mucho reggaetón,
+  trap y música urbana de artistas independientes. No hace falta cuenta ni clave.
+- Atajos de búsqueda: Reggaetón, Trap latino, Dembow, Perreo, Latin hip hop.
+- Sin búsqueda, muestra las tendencias de la semana.
+- **Solo canciones gratuitas**: se ocultan las de acceso restringido o de pago.
+- **Solo streaming**: sus condiciones de API solo permiten caché durante la sesión, así que no se guarda audio.
+- Cada canción enlaza a su página de Audius desde el menú ⋯ y el reproductor.
+- Tampoco están aquí los éxitos de grandes discográficas (por ejemplo, Bad Bunny): eso solo está en las apps oficiales.
+
+### Endpoints usados
+
+- Host `https://api.audius.co/v1` y parámetro `app_name` (guía «Log in with Audius» en [docs.audius.co](https://docs.audius.co)).
+- `GET /tracks/search?query=…`, `GET /tracks/trending?time=week` y `GET /tracks/{track_id}/stream`
+  (referencia [audiusproject.github.io/api-docs](https://audiusproject.github.io/api-docs); la referencia nueva no se pudo leer como texto).
+- Condiciones: [API Terms de Audius](https://audius.co/documents/ApiTerms.pdf) (2 de julio de 2025).
+
 ## Estructura
 
 ```
@@ -68,6 +88,7 @@ js/player.js      Reproductor: cola, modos y Media Session
 js/library.js     Importación de archivos y espacio
 js/tags.js        Lector de metadatos (mp3, m4a, flac)
 js/jamendo.js     Cliente de la API de Jamendo (búsqueda y streaming)
+js/audius.js      Cliente de la API de Audius (búsqueda, tendencias y streaming)
 js/db.js          IndexedDB
 js/ui.js          Hojas de acciones, avisos y formato
 js/icons.js       Iconos SVG
@@ -134,6 +155,8 @@ También vale la extensión **Live Server** de VS Code.
 - Si la API de Jamendo permite llamadas desde una web (CORS). Las pruebas se hicieron con respuestas
   simuladas que imitan la documentación. **Probar conexión** lo confirma en tu iPhone.
 - El límite exacto de peticiones de Jamendo: sus condiciones no dan una cifra.
+- La API real de Audius: se probó con respuestas simuladas. La referencia de rutas es antigua.
+  **Ajustes → Audius → Probar conexión** lo confirma en tu iPhone.
 
 ## Cómo revertir una fase
 
