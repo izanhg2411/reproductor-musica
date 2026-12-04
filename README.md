@@ -62,8 +62,8 @@ Qué es Jamendo: música de artistas independientes con licencias Creative Commo
 ## Audius (segunda fuente)
 
 - En **Buscar** eliges la fuente: **Audius** (por defecto) o **Jamendo**.
-- Audius es una plataforma gratuita donde los artistas suben su música. Tiene mucho reggaetón,
-  trap y música urbana de artistas independientes. No hace falta cuenta ni clave.
+- Audius es una plataforma gratuita donde los artistas suben su música. Puedes buscar reggaetón,
+  trap o cualquier estilo; lo que encuentres depende de lo que suban los artistas. No hace falta cuenta ni clave.
 - Atajos de búsqueda: Reggaetón, Trap latino, Dembow, Perreo, Latin hip hop.
 - Sin búsqueda, muestra las tendencias de la semana.
 - **Solo canciones gratuitas**: se ocultan las de acceso restringido o de pago.
