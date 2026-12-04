@@ -44,6 +44,37 @@
       </div>
     </section>
 
+    <!-- Buscar en Jamendo -->
+    <section class="view hidden" id="view-search" data-title="Buscar">
+      <div class="panel hidden" id="jamendo-setup">
+        <p><strong>Conecta Jamendo para buscar y escuchar música</strong></p>
+        <p class="muted small">Jamendo tiene música de artistas independientes con licencia libre (Creative Commons). Se escucha en streaming: no ocupa espacio en el iPhone.</p>
+        <ol class="muted small steps">
+          <li>Crea una cuenta en <a href="https://devportal.jamendo.com" target="_blank" rel="noopener">devportal.jamendo.com</a>.</li>
+          <li>Crea una aplicación y acepta las condiciones de uso.</li>
+          <li>Copia el <strong>Client ID</strong> y pégalo aquí.</li>
+        </ol>
+        <form class="inline-form" data-clientid-form>
+          <input type="text" name="clientId" placeholder="Client ID de Jamendo" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button class="chip primary" type="submit">Guardar</button>
+        </form>
+      </div>
+      <div id="jamendo-search">
+        <form class="search-wrap" id="jamendo-form" role="search">
+          <input type="search" id="jamendo-q" placeholder="Buscar en Jamendo" autocomplete="off" enterkeyhint="search">
+        </form>
+        <div class="list-toolbar">
+          <span class="muted" id="jamendo-status"></span>
+          <button class="chip" id="btn-jamendo-play" type="button" data-icon="play" data-label="Reproducir"></button>
+        </div>
+        <ul class="track-list" id="jamendo-list"></ul>
+        <div class="load-more">
+          <button class="chip hidden" id="btn-jamendo-more" type="button">Cargar más</button>
+        </div>
+        <p class="attribution muted small">Música de <a href="https://www.jamendo.com" target="_blank" rel="noopener">Jamendo</a>, con licencias Creative Commons. Cada canción enlaza a su página y a su licencia desde el menú ⋯.</p>
+      </div>
+    </section>
+
     <!-- Playlists -->
     <section class="view hidden" id="view-playlists" data-title="Playlists">
       <div class="list-toolbar">
@@ -83,7 +114,8 @@
     </section>
 
     <!-- Espacio y ajustes -->
-    <section class="view hidden" id="view-storage" data-title="Espacio">
+    <section class="view hidden" id="view-storage" data-title="Ajustes">
+      <h2 class="section-title first">Espacio</h2>
       <div class="panel">
         <div class="stat-row"><span>Biblioteca (audio + carátulas)</span><strong id="st-library">—</strong></div>
         <div class="stat-row"><span>Usado por la app (estimación de Safari)</span><strong id="st-usage">—</strong></div>
@@ -94,6 +126,18 @@
           <button class="chip" id="btn-persist" type="button">Pedir almacenamiento persistente</button>
           <button class="chip danger" id="btn-delete-all" type="button">Borrar toda la biblioteca</button>
         </div>
+      </div>
+      <h2 class="section-title">Jamendo</h2>
+      <div class="panel">
+        <div class="stat-row"><span>Client ID</span><strong id="st-clientid">—</strong></div>
+        <form class="inline-form" data-clientid-form>
+          <input type="text" name="clientId" placeholder="Pega aquí tu Client ID" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button class="chip" type="submit">Guardar</button>
+        </form>
+        <div class="panel-buttons">
+          <button class="chip" id="btn-jamendo-test" type="button">Probar conexión</button>
+        </div>
+        <p class="muted small" id="jamendo-test-result"></p>
       </div>
       <h2 class="section-title">Canciones que más ocupan</h2>
       <ul class="track-list" id="storage-list"></ul>
@@ -115,9 +159,10 @@
   <!-- Barra de pestañas -->
   <nav class="tabbar" id="tabbar">
     <button type="button" data-view="library" class="active" data-icon="music" data-label="Biblioteca"></button>
+    <button type="button" data-view="search" data-icon="search" data-label="Buscar"></button>
     <button type="button" data-view="playlists" data-icon="list" data-label="Playlists"></button>
     <button type="button" data-view="favorites" data-icon="heart" data-label="Favoritos"></button>
-    <button type="button" data-view="storage" data-icon="storage" data-label="Espacio"></button>
+    <button type="button" data-view="storage" data-icon="settings" data-label="Ajustes"></button>
   </nav>
 
   <!-- Reproductor a pantalla completa -->
@@ -147,6 +192,7 @@
         <button class="icon-btn big-ctl" id="btn-next" type="button" aria-label="Siguiente" data-icon="next"></button>
         <button class="icon-btn small-ctl" id="btn-repeat" type="button" aria-label="Repetir" data-icon="repeat"></button>
       </div>
+      <p class="credit muted small hidden" id="player-credit"></p>
       <div class="controls-2">
         <button class="chip" id="btn-speed" type="button">1×</button>
         <button class="chip" id="btn-track-more" type="button" data-icon="more" data-label="Más"></button>

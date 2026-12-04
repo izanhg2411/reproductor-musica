@@ -467,3 +467,28 @@ img.cover-sm { opacity: 1; }
 body.has-mini .toast { bottom: calc(var(--tabbar-h) + var(--mini-h) + var(--safe-bottom) + 18px); }
 body.player-open .toast { bottom: calc(var(--safe-bottom) + 24px); }
 .stat-row strong { white-space: nowrap; text-align: right; }
+
+/* ---------- Jamendo ---------- */
+.section-title.first { margin-top: 6px; }
+.steps { padding-left: 20px; margin: 8px 0 12px; }
+.steps li { margin: 4px 0; }
+a { color: var(--accent-2); }
+.inline-form { display: flex; gap: 8px; margin-top: 8px; }
+.inline-form input { flex: 1; min-width: 0; }
+.load-more { display: flex; justify-content: center; margin: 12px 0; }
+.attribution { text-align: center; margin: 16px 0 8px; }
+.credit { text-align: center; margin: 0; }
+.badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+  border: 1px solid rgba(255, 179, 107, 0.4);
+  border-radius: 4px;
+  padding: 0 4px;
+  margin-right: 4px;
+  vertical-align: 1px;
+}
+.list-toolbar .error { color: var(--danger); }
