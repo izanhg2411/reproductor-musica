@@ -515,3 +515,24 @@ a { color: var(--accent-2); }
 .segmented button.active { background: var(--surface-2); color: var(--text); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
 .quick { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: -2px 0 6px; padding-bottom: 2px; }
 .quick::-webkit-scrollbar { display: none; }
+/* ---------- PWA ---------- */
+.panel.install { margin-bottom: 10px; border-color: rgba(255, 107, 74, 0.45); }
+.update-bar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  top: calc(var(--safe-top) + 8px);
+  z-index: 60;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 14px;
+  background: rgba(40, 38, 52, 0.98);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  font-weight: 600;
+}

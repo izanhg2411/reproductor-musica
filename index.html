@@ -6,7 +6,13 @@
   <meta name="theme-color" content="#0b0b10">
   <meta name="color-scheme" content="dark">
   <title>Música</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Música">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="css/styles.css">
   <script type="module" src="js/app.js"></script>
 </head>
@@ -126,6 +132,14 @@
 
     <!-- Espacio y ajustes -->
     <section class="view hidden" id="view-storage" data-title="Ajustes">
+      <div class="panel install hidden" id="install-hint">
+        <p><strong>Instala la app en tu iPhone</strong></p>
+        <ol class="muted small steps">
+          <li>En Safari, toca el botón <strong>Compartir</strong> (el cuadrado con la flecha).</li>
+          <li>Elige <strong>Añadir a pantalla de inicio</strong>. Si aparece <strong>Abrir como app web</strong>, déjalo activado.</li>
+          <li>Abre la app desde su icono. Ahí tendrás que volver a pegar el Client ID e importar tus canciones: la app instalada no comparte datos con Safari.</li>
+        </ol>
+      </div>
       <h2 class="section-title first">Espacio</h2>
       <div class="panel">
         <div class="stat-row"><span>Biblioteca (audio + carátulas)</span><strong id="st-library">—</strong></div>
@@ -243,6 +257,11 @@
       </div>
     </form>
   </dialog>
+
+<div class="update-bar hidden" id="update-bar" role="status">
+    <span>Nueva versión disponible</span>
+    <button class="chip primary" id="btn-update" type="button">Actualizar</button>
+  </div>
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
