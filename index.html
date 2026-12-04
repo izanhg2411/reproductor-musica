@@ -46,6 +46,10 @@
 
     <!-- Buscar en Jamendo -->
     <section class="view hidden" id="view-search" data-title="Buscar">
+      <div class="segmented" id="source-switch" role="tablist" aria-label="Fuente de música">
+        <button type="button" role="tab" data-source="audius">Audius</button>
+        <button type="button" role="tab" data-source="jamendo">Jamendo</button>
+      </div>
       <div class="panel hidden" id="jamendo-setup">
         <p><strong>Conecta Jamendo para buscar y escuchar música</strong></p>
         <p class="muted small">Jamendo tiene música de artistas independientes con licencia libre (Creative Commons). Se escucha en streaming: no ocupa espacio en el iPhone.</p>
@@ -61,8 +65,15 @@
       </div>
       <div id="jamendo-search">
         <form class="search-wrap" id="jamendo-form" role="search">
-          <input type="search" id="jamendo-q" placeholder="Buscar en Jamendo" autocomplete="off" enterkeyhint="search">
+          <input type="search" id="jamendo-q" placeholder="Buscar" autocomplete="off" enterkeyhint="search">
         </form>
+        <div class="quick hidden" id="quick-searches">
+          <button class="chip" type="button" data-q="reggaeton">Reggaetón</button>
+          <button class="chip" type="button" data-q="trap latino">Trap latino</button>
+          <button class="chip" type="button" data-q="dembow">Dembow</button>
+          <button class="chip" type="button" data-q="perreo">Perreo</button>
+          <button class="chip" type="button" data-q="latin hip hop">Latin hip hop</button>
+        </div>
         <div class="list-toolbar">
           <span class="muted" id="jamendo-status"></span>
           <button class="chip" id="btn-jamendo-play" type="button" data-icon="play" data-label="Reproducir"></button>
@@ -71,7 +82,7 @@
         <div class="load-more">
           <button class="chip hidden" id="btn-jamendo-more" type="button">Cargar más</button>
         </div>
-        <p class="attribution muted small">Música de <a href="https://www.jamendo.com" target="_blank" rel="noopener">Jamendo</a>, con licencias Creative Commons. Cada canción enlaza a su página y a su licencia desde el menú ⋯.</p>
+        <p class="attribution muted small" id="search-attribution"></p>
       </div>
     </section>
 
@@ -138,6 +149,14 @@
           <button class="chip" id="btn-jamendo-test" type="button">Probar conexión</button>
         </div>
         <p class="muted small" id="jamendo-test-result"></p>
+      </div>
+      <h2 class="section-title">Audius</h2>
+      <div class="panel">
+        <p class="muted small">No necesita cuenta ni clave. Solo streaming: el audio no se guarda en el iPhone.</p>
+        <div class="panel-buttons">
+          <button class="chip" id="btn-audius-test" type="button">Probar conexión</button>
+        </div>
+        <p class="muted small" id="audius-test-result"></p>
       </div>
       <h2 class="section-title">Canciones que más ocupan</h2>
       <ul class="track-list" id="storage-list"></ul>
