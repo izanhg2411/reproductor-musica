@@ -13,8 +13,8 @@ Solo reproduce música que te pertenece (archivos que importas tú) o música gr
 | 1 | Reproductor con biblioteca local | ✅ Hecha |
 | 2 | Buscar y escuchar en Jamendo (streaming legal) | ✅ Hecha |
 | 2b | Audius como segunda fuente gratuita | ✅ Esta versión |
-| 3 | Estadísticas y Wrapped | Pendiente |
-| 4 | PWA instalable y modo offline | Pendiente |
+| 3 | PWA instalable y modo offline | ✅ Esta versión |
+| 4 | Estadísticas y Wrapped | Pendiente |
 
 > El orden cambió: Jamendo se adelantó para poder buscar y escuchar sin importar archivos.
 
@@ -78,6 +78,30 @@ Qué es Jamendo: música de artistas independientes con licencias Creative Commo
   (referencia [audiusproject.github.io/api-docs](https://audiusproject.github.io/api-docs); la referencia nueva no se pudo leer como texto).
 - Condiciones: [API Terms de Audius](https://audius.co/documents/ApiTerms.pdf) (2 de julio de 2025).
 
+## PWA: instalar la app (Fase 3)
+
+- `manifest.webmanifest` con nombre, colores e iconos, y `apple-touch-icon` para iOS.
+- `sw.js` (service worker) guarda la **interfaz** para que la app abra sin conexión.
+  Tus canciones importadas ya están en IndexedDB, así que suenan sin internet.
+- **Nunca** guarda nada de Jamendo ni de Audius: sus peticiones van directas a la red.
+- Cuando publico una versión nueva, la app muestra **«Nueva versión disponible» → Actualizar**.
+
+### Instalar en el iPhone
+
+1. Abre `https://izanhg2411.github.io/reproductor-musica/` en **Safari**.
+2. Toca **Compartir** (el cuadrado con la flecha) → **Añadir a pantalla de inicio**.
+   Si aparece **Abrir como app web**, déjalo activado. Pulsa **Añadir**.
+3. Abre la app desde su icono. Se abre a pantalla completa, sin la barra de Safari.
+4. La app instalada **no comparte datos con Safari**: vuelve a pegar el Client ID de Jamendo
+   e importa tus canciones desde la app instalada.
+5. En **Ajustes**, pulsa **Pedir almacenamiento persistente**.
+
+### Probar el modo sin conexión
+
+1. Abre la app instalada una vez con internet.
+2. Activa el **modo avión** y vuelve a abrirla: debe cargar y reproducir tus canciones importadas.
+3. Buscar en Audius o Jamendo mostrará un error de conexión (es lo esperado).
+
 ## Estructura
 
 ```
@@ -92,6 +116,9 @@ js/audius.js      Cliente de la API de Audius (búsqueda, tendencias y streaming
 js/db.js          IndexedDB
 js/ui.js          Hojas de acciones, avisos y formato
 js/icons.js       Iconos SVG
+manifest.webmanifest  Datos de la app instalable
+sw.js             Service worker (interfaz sin conexión y avisos de actualización)
+icons/            Iconos de la app
 .nojekyll         Evita que GitHub Pages procese el sitio con Jekyll
 ```
 
@@ -131,9 +158,7 @@ También vale la extensión **Live Server** de VS Code.
 9. Ve a **Buscar**, busca algo (por ejemplo `chill` o `rock`) y toca una canción.
 10. Bloquea el iPhone con una canción de Jamendo sonando y prueba los controles.
 
-> Importante: en la Fase 4 instalarás la app en la pantalla de inicio. Safari y la app instalada
-> **no comparten datos**, así que lo que importes ahora en Safari no aparecerá en la app instalada.
-> Para esta fase, importa solo un par de canciones de prueba.
+> Importante: Safari y la app instalada **no comparten datos**. Usa la app instalada (ver «PWA»).
 
 ## Limitaciones conocidas de iOS
 

@@ -875,6 +875,50 @@ function bindJamendo() {
   renderClientId();
 }
 
+
+// ---------- PWA: service worker y actualizaciones ----------
+function isInstalled() {
+  return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+}
+
+function showUpdate(worker) {
+  const bar = $('#update-bar');
+  bar.classList.remove('hidden');
+  $('#btn-update').onclick = () => {
+    $('#btn-update').disabled = true;
+    worker.postMessage('SKIP_WAITING');
+  };
+}
+
+async function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+    const hadController = !!navigator.serviceWorker.controller;
+    if (reg.waiting && hadController) showUpdate(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      if (!w) return;
+      w.addEventListener('statechange', () => {
+        // Solo avisamos si ya había una versión anterior funcionando.
+        if (w.state === 'installed' && navigator.serviceWorker.controller) showUpdate(w);
+      });
+    });
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloading) return;
+      reloading = true;
+      window.location.reload();
+    });
+    // iOS apenas busca actualizaciones en apps instaladas: lo pedimos al volver a la app.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update().catch(() => {});
+    });
+  } catch (err) {
+    console.warn('No se pudo registrar el service worker:', err);
+  }
+}
+
 // ---------- Arranque ----------
 async function init() {
   hydrateIcons();
@@ -896,6 +940,8 @@ async function init() {
   renderPlayState();
   renderNowPlaying();
   bindJamendo();
+  $('#install-hint').classList.toggle('hidden', isInstalled());
+  registerServiceWorker();
   // Sin canciones locales, empezamos en Buscar.
   showView(state.tracks.length ? 'library' : 'search');
 }
